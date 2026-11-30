@@ -7,7 +7,7 @@ R1_PLUS = {
     "id": "robo3d-r1-plus",
     "name": "Robo 3D R1 Plus (reference)",
     "units": "mm",
-    "bounds": {"x_min": 0.0, "x_max": 235.0, "y_min": 0.0, "y_max": 249.0,
+    "bounds": {"x_min": 15.0, "x_max": 205.0, "y_min": 20.0, "y_max": 230.0,
                "z_min": 0.0, "z_max": 235.0},
     "home": {"x": 0.0, "y": 0.0, "z": 0.0},
     "nominal_travel": {"x": 240.0, "y": 254.0, "z": 240.0},
