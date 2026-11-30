@@ -112,6 +112,8 @@ def inspect_gcode(text, profile):
                     absolute = e_absolute if axis == "E" else xyz_absolute
                     dest[axis] = v if absolute else dest[axis] + v
             for axis in "XYZ":
+                if axis not in words:
+                    continue
                 key = axis.lower()
                 value = dest[axis]
                 lo, hi = bounds[f"{key}_min"], bounds[f"{key}_max"]
