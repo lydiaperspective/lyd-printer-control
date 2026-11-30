@@ -13,7 +13,7 @@ Early MVP. This is printer-control software, not a replacement for printer firmw
 - G-code upload and local job storage
 - Profile-based preflight inspection before a job can start
 - Conservative motion checks for G0/G1, absolute/relative positioning, G92, extrusion modes and configured bed bounds
-- Serial line/ack streaming and basic pause/resume/cancel controls
+- Serial line/ack streaming and basic host-stream hold/resume/abort controls
 - systemd service and Raspberry Pi installation script
 
 ## Hardware target
@@ -50,7 +50,7 @@ These are firmware configuration values, not a guarantee of the physical usable 
 
 A preflight pass is performed on upload and again immediately before printing. It tracks G90/G91, G20/G21, M82/M83 and G92; checks explicit X/Y/Z destinations against profile limits; checks E moves against an optional per-move extrusion limit; and flags/rejects unsupported motion constructs.
 
-This is a static check, not a proof that a file is safe. It cannot reliably predict firmware transformations, bed leveling, offsets, macros, tool changes, nonlinear motion, physical obstructions, loose belts, incorrect steps/mm, or hardware faults. Firmware endstops and thermal protections must remain enabled. Never rely on this software as the sole safety mechanism.
+Hold/resume only pauses the host-side sender, not the printer's motion planner. Aborting stops further lines from being sent; lines already buffered by printer firmware may continue. Use the printer's hardware stop or firmware-specific emergency procedure when immediate motion cessation is required. This is a static check, not a proof that a file is safe. It cannot reliably predict firmware transformations, bed leveling, offsets, macros, tool changes, nonlinear motion, physical obstructions, loose belts, incorrect steps/mm, or hardware faults. Firmware endstops and thermal protections must remain enabled. Never rely on this software as the sole safety mechanism.
 
 Unknown commands are reported. Unsupported motion commands (including arcs) fail closed by default. Users can configure an explicit command allowlist only if they understand the firmware semantics. Do not expose the web UI directly to the public internet.
 
