@@ -79,10 +79,18 @@ def inspect_gcode(text, profile):
             continue
         if cmd == "G28":
             home = profile.get("home", {"x": 0, "y": 0, "z": 0})
-            axes = {k for k in "XYZ" if re.search(rf"(?<![A-Z]){k}(?:\\s|[-+]?\\d|$)", s[len(cmd):])} or set("XYZ")
-            if "X" in axes: x = float(home.get("x", 0))
-            if "Y" in axes: y = float(home.get("y", 0))
-            if "Z" in axes: z = float(home.get("z", 0))
+            axes = {k for k in "XYZ" if re.search(rf"(?<![A-Z]){k}(?:\s|[-+]?\d|$)", s[len(cmd):])}
+            if not axes:
+                axes = set("XYZ")
+            if "X" in axes:
+                x = float(home.get("x", 0))
+                homed.add("X")
+            if "Y" in axes:
+                y = float(home.get("y", 0))
+                homed.add("Y")
+            if "Z" in axes:
+                z = float(home.get("z", 0))
+                homed.add("Z")
             continue
         if cmd == "G92":
             if any(axis in words for axis in "XYZ"):
@@ -93,6 +101,9 @@ def inspect_gcode(text, profile):
             continue
         if cmd in ("G0", "G1"):
             seen_motion = True
+            for axis in "XYZ":
+                if axis in words and axis not in homed:
+                    issue(n, "error", "not_homed", f"{axis} axis must be homed before it can be moved.")
             scale = 1.0 if metric else 25.4
             dest = {"X": x, "Y": y, "Z": z, "E": e}
             for axis in dest:
@@ -114,10 +125,10 @@ def inspect_gcode(text, profile):
                           f"Extrusion delta {delta:.3f} mm exceeds configured per-move limit {max_e:g} mm.")
             x, y, z, e = dest["X"], dest["Y"], dest["Z"], dest["E"]
             continue
-        if cmd in ("M104", "M109") and "S" in words and words["S"] > max_hotend:
+        if cmd in ("M104", "M109") and words.get("S", words.get("R", 0)) > max_hotend:
             issue(n, "error", "hotend_temp", f"Hotend target exceeds profile maximum {max_hotend:g} C.")
             continue
-        if cmd in ("M140", "M190") and "S" in words and words["S"] > max_bed:
+        if cmd in ("M140", "M190") and words.get("S", words.get("R", 0)) > max_bed:
             issue(n, "error", "bed_temp", f"Bed target exceeds profile maximum {max_bed:g} C.")
             continue
         if cmd in SAFE_NON_MOTION:
