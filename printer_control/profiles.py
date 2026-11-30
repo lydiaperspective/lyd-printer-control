@@ -1,4 +1,5 @@
 from copy import deepcopy
+import math
 
 # Conservative usable limits are intentionally smaller than the nominal R1+
 # travel documented in the referenced firmware. Confirm against the real machine.
@@ -6,8 +7,9 @@ R1_PLUS = {
     "id": "robo3d-r1-plus",
     "name": "Robo 3D R1 Plus (reference)",
     "units": "mm",
-    "bounds": {"x_min": 5.0, "x_max": 235.0, "y_min": 5.0, "y_max": 249.0,
+    "bounds": {"x_min": 0.0, "x_max": 235.0, "y_min": 0.0, "y_max": 249.0,
                "z_min": 0.0, "z_max": 235.0},
+    "home": {"x": 0.0, "y": 0.0, "z": 0.0},
     "nominal_travel": {"x": 240.0, "y": 254.0, "z": 240.0},
     "steps_per_mm": {"x": 80.0, "y": 80.0, "z": 800.0, "e": 723.38},
     "extruders": 1,
@@ -29,7 +31,7 @@ def validate_profile(profile):
         if key not in bounds or not isinstance(bounds[key], (int, float)):
             raise ValueError(f"Missing numeric bound: {key}")
     for axis in "xyz":
-        if bounds[f"{axis}_min"] >= bounds[f"{axis}_max"]:
+        if not math.isfinite(float(bounds[f"{axis}_min"])) or not math.isfinite(float(bounds[f"{axis}_max"])) or bounds[f"{axis}_min"] >= bounds[f"{axis}_max"]:
             raise ValueError(f"Invalid {axis.upper()} range")
     if not 1 <= int(profile.get("extruders", 1)) <= 5:
         raise ValueError("Extruders must be between 1 and 5")
