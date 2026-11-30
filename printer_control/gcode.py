@@ -30,6 +30,7 @@ def inspect_gcode(text, profile):
     e_absolute = True
     metric = True
     seen_motion = False
+    homed = set()
     line_count = 0
     max_e = float(profile.get("max_extrusion_per_move", 50.0))
     allow_unknown = bool(profile.get("allow_unknown_commands", False))
