@@ -123,7 +123,7 @@ def command():
     cmd = str(data.get("command", "")).strip()
     if not re.fullmatch(r"[A-Za-z][A-Za-z0-9. +\-]*", cmd):
         return jsonify(error="Invalid command format."), 400
-    try: return jsonify(response=controller.command(cmd))
+    report = inspect_gcode(cmd + "\\n", active_profile())\n    if not report["ok"]:\n        return jsonify(error="Command blocked by profile preflight.", report=report), 422\n    try: return jsonify(response=controller.command(cmd))
     except Exception as exc: return jsonify(error=str(exc)), 400
 
 if __name__ == "__main__":
