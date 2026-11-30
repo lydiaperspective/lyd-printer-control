@@ -27,7 +27,7 @@ On a fresh Raspberry Pi OS Lite 64-bit installation:
 ```bash
 git clone https://github.com/lydiaperspective/lyd-printer-control.git
 cd lyd-printer-control
-sudo ./scripts/install.sh
+sudo bash ./scripts/install.sh
 ```
 
 The installer creates a virtual environment, installs dependencies, creates the data directory and systemd service, and enables it. Open `http://<pi-hostname-or-ip>:8080`.
@@ -44,7 +44,7 @@ Open **Settings → Printer profile** and select the Robo 3D R1 Plus reference p
 - Default steps/mm: X 80, Y 80, Z 800, E 723.38
 - One extruder
 
-The nominal travel values come from the reference firmware configuration. The initial XY envelope is intentionally restricted to the documented bed-probing rectangle; that rectangle is not proof of the actual printable area. Measure your machine, account for clips/probe offsets/modifications, and confirm all profile limits before enabling prints.
+The nominal travel values come from the reference firmware configuration. The initial XY envelope is intentionally restricted to the documented bed-probing rectangle; that rectangle is not proof of the actual printable area. The initial hotend/bed temperature caps are software starting guardrails, not verified hardware ratings. Measure your machine, account for clips/probe offsets/modifications, verify heater/thermistor ratings, and confirm all profile limits before enabling prints.
 
 ## G-code safety model
 
