@@ -79,7 +79,7 @@ def inspect_gcode(text, profile):
             continue
         if cmd == "G28":
             home = profile.get("home", {"x": 0, "y": 0, "z": 0})
-            axes = {k for k in "XYZ" if k in words} or set("XYZ")
+            axes = {k for k in "XYZ" if re.search(rf"(?<![A-Z]){k}(?:\\s|[-+]?\\d|$)", s[len(cmd):])} or set("XYZ")
             if "X" in axes: x = float(home.get("x", 0))
             if "Y" in axes: y = float(home.get("y", 0))
             if "Z" in axes: z = float(home.get("z", 0))
