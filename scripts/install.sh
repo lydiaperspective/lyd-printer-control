@@ -28,7 +28,6 @@ Restart=on-failure
 RestartSec=3
 NoNewPrivileges=true
 ProtectSystem=strict
-ProtectHome=true
 ReadWritePaths=$ROOT/data
 
 [Install]
