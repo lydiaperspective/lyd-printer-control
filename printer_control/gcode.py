@@ -7,7 +7,7 @@ WORD = re.compile(r"([A-Z])\s*([-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][-+]?\d+)?)")
 # Commands with motion semantics we cannot safely model are rejected.
 UNSUPPORTED_MOTION = {"G2", "G3", "G5", "G10", "G11", "G28.1", "G29", "G30"}
 SAFE_NON_MOTION = {
-    "G4", "G20", "G21", "G90", "G91", "G92", "M82", "M83",
+    "G4", "G28", "G20", "G21", "G90", "G91", "G92", "M82", "M83",
     "M104", "M109", "M140", "M190", "M106", "M107", "M117",
     "M105", "M114", "M115", "M400", "M220", "M221", "M84",
     "M18", "M900", "M420", "M565", "M851",
