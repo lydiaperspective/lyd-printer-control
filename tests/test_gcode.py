@@ -24,7 +24,7 @@ class GcodeTests(unittest.TestCase):
         r = inspect_gcode("G21\nG2 X10 Y10 I5 J0\n", R1_PLUS)
         self.assertFalse(r["ok"])
 
-    def test_hotend_limit(self):
+    def test_g92_xyz_rejected(self):\n        r = inspect_gcode("G92 X0 Y0\\nG1 X20 Y20\\n", R1_PLUS)\n        self.assertFalse(r["ok"])\n\n    def test_homing_sets_known_position(self):\n        r = inspect_gcode("G28\\nG91\\nG1 X10 Y10 Z10\\n", R1_PLUS)\n        self.assertTrue(r["ok"], r["issues"])\n\n    def test_hotend_limit(self):
         r = inspect_gcode("M104 S300\n", R1_PLUS)
         self.assertFalse(r["ok"])
 
