@@ -97,14 +97,8 @@ class PrinterController:
                     self.serial.flush()
                     self._read_response()
                     self.status["progress"] = int((index + 1) * 100 / total)
-            if self.cancel_event.is_set():
-                # Do not assume firmware-specific pause semantics; send feed hold.
-                try:
-                    with self.lock:
-                        self.serial.write(b"!\n")
-                        self.serial.flush()
-                except Exception:
-                    pass
+            # Abort only stops sending new lines. Printer firmware may still
+            # execute commands already queued in its motion planner.
             self.status["progress"] = 100 if not self.cancel_event.is_set() else self.status["progress"]
         except Exception as exc:
             self.status["error"] = str(exc)
