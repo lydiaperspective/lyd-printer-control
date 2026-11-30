@@ -3,11 +3,9 @@ import re
 from dataclasses import dataclass, asdict
 
 WORD = re.compile(r"([A-Z])\s*([-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][-+]?\d+)?)")
-
-# Commands with motion semantics we cannot safely model are rejected.
 UNSUPPORTED_MOTION = {"G2", "G3", "G5", "G10", "G11", "G28.1", "G29", "G30"}
 SAFE_NON_MOTION = {
-    "G4", "G20", "G21", "G90", "G91", "G92", "M82", "M83",
+    "G4", "G20", "G21", "G90", "G91", "M82", "M83",
     "M104", "M109", "M140", "M190", "M106", "M107", "M117",
     "M105", "M114", "M115", "M400", "M220", "M221", "M84",
     "M18", "M900", "M420", "M565", "M851",
@@ -21,7 +19,6 @@ class Issue:
     message: str
 
 def _clean(line):
-    # Remove parenthesized comments and semicolon comments.
     line = re.sub(r"\([^)]*\)", "", line)
     return line.split(";", 1)[0].strip().upper()
 
@@ -47,12 +44,11 @@ def inspect_gcode(text, profile):
         s = _clean(raw)
         if not s:
             continue
-        # Strip optional line number and checksum.
         s = re.sub(r"^N\d+\s*", "", s)
         s = s.split("*", 1)[0].strip()
         if not s:
             continue
-        m = re.match(r"^([GMT]\d+(?:\.\d+)?)", s)
+        m = re.match(r"^([GMT]\d+(?:\.\d+)?|T\d+)", s)
         if not m:
             issue(n, "error", "unparsed", "Could not identify command; file rejected.")
             continue
@@ -80,11 +76,19 @@ def inspect_gcode(text, profile):
         if cmd == "M83":
             e_absolute = False
             continue
+        if cmd == "G28":
+            home = profile.get("home", {"x": 0, "y": 0, "z": 0})
+            axes = {k for k in "XYZ" if k in words} or set("XYZ")
+            if "X" in axes: x = float(home.get("x", 0))
+            if "Y" in axes: y = float(home.get("y", 0))
+            if "Z" in axes: z = float(home.get("z", 0))
+            continue
         if cmd == "G92":
-            if "X" in words: x = words["X"] * (1 if metric else 25.4)
-            if "Y" in words: y = words["Y"] * (1 if metric else 25.4)
-            if "Z" in words: z = words["Z"] * (1 if metric else 25.4)
-            if "E" in words: e = words["E"] * (1 if metric else 25.4)
+            if any(axis in words for axis in "XYZ"):
+                issue(n, "error", "coordinate_reset",
+                      "G92 X/Y/Z changes the logical coordinate frame and cannot be safely modeled.")
+            if "E" in words:
+                e = words["E"] * (1 if metric else 25.4)
             continue
         if cmd in ("G0", "G1"):
             seen_motion = True
@@ -128,10 +132,5 @@ def inspect_gcode(text, profile):
         issue(0, "warning", "no_motion", "No G0/G1 motion commands were found.")
     errors = sum(i.severity == "error" for i in issues)
     warnings = sum(i.severity == "warning" for i in issues)
-    return {
-        "ok": errors == 0,
-        "line_count": line_count,
-        "errors": errors,
-        "warnings": warnings,
-        "issues": [asdict(i) for i in issues],
-    }
+    return {"ok": errors == 0, "line_count": line_count, "errors": errors,
+            "warnings": warnings, "issues": [asdict(i) for i in issues]}
