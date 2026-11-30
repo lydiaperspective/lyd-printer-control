@@ -44,7 +44,7 @@ Open **Settings → Printer profile** and select the Robo 3D R1 Plus reference p
 - Default steps/mm: X 80, Y 80, Z 800, E 723.38
 - One extruder
 
-These are firmware configuration values, not a guarantee of the physical usable print area. Measure your machine, account for clips/probe offsets/modifications, and set conservative usable limits before enabling prints. The profile intentionally starts with a smaller usable envelope than the nominal travel.
+The nominal travel values come from the reference firmware configuration. The initial XY envelope is intentionally restricted to the documented bed-probing rectangle; that rectangle is not proof of the actual printable area. Measure your machine, account for clips/probe offsets/modifications, and confirm all profile limits before enabling prints.
 
 ## G-code safety model
 
